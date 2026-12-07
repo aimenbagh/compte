@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lancement bientôt</title>
+<style>
+  :root { color-scheme: light dark; --fond:#e8eefc; --texte:#14213d; --case:#ffffff; --accent:#2448d8; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --fond:#101a33; --texte:#eef2ff; --case:#1b294d; --accent:#8fa8ff; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; display: grid; place-content: center; gap: 2rem;
+    padding: 1.5rem; text-align: center;
+    font-family: "Trebuchet MS", system-ui, sans-serif;
+    background: var(--fond); color: var(--texte);
+  }
+  h1 { font-size: clamp(2rem, 7vw, 3.5rem); }
+  #compteur { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+  .case { background: var(--case); border-bottom: 5px solid var(--accent); border-radius: 10px; padding: 1rem .3rem; min-width: 4.5rem; }
+  .case strong { display: block; font-size: clamp(2rem, 9vw, 4.5rem); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <h1 id="titre">Lancement dans</h1>
+
+  <div id="compteur" role="timer">
+    <div class="case"><strong id="j">00</strong>jours</div>
+    <div class="case"><strong id="h">00</strong>heures</div>
+    <div class="case"><strong id="m">00</strong>minutes</div>
+    <div class="case"><strong id="s">00</strong>secondes</div>
+  </div>
+
+  <p>Mise en ligne prévue le <span id="date"></span>.</p>
+
+<script>
+  // Date du lancement (heure d'Alger, UTC+1). Modifiez-la si besoin.
+  const cible = new Date("2026-12-17T12:00:00+01:00");
+
+  const $ = id => document.getElementById(id);
+  const deux = n => String(n).padStart(2, "0");
+
+  $("date").textContent = cible.toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" });
+
+  function maj() {
+    const reste = Math.max(0, Math.ceil((cible - Date.now()) / 1000));
+    $("j").textContent = deux(Math.floor(reste / 86400));
+    $("h").textContent = deux(Math.floor(reste / 3600) % 24);
+    $("m").textContent = deux(Math.floor(reste / 60) % 60);
+    $("s").textContent = deux(reste % 60);
+    if (reste === 0) {
+      $("titre").textContent = "C’est en ligne !";
+      clearInterval(minuteur);
+    }
+  }
+  const minuteur = setInterval(maj, 1000);
+  maj();
+</script>
+</body>
+</html>
